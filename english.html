@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>高一英文期末考單字記憶 App</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px 18px 14px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .star-filter-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .star-filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #1e293b;
+    }
+
+    /* Unit Filter Pills */
+    .unit-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .unit-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.15);
+      color: #e0e7ff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .section.active {
+      display: flex;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: var(--text-muted);
+    }
+    .empty-state p {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Flashcard Mode */
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .flashcard-scene {
+      perspective: 1000px;
+      width: 100%;
+      height: 360px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border-top: 5px solid var(--primary);
+    }
+
+    .card-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .star-btn {
+      color: #cbd5e1;
+      font-size: 1.4rem;
+    }
+    .star-btn.starred {
+      color: var(--accent);
+      background: #fef3c7;
+    }
+
+    .word-center {
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .word-text {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .pos-text {
+      font-size: 1rem;
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--primary-light);
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 10px;
+    }
+
+    .speak-pill-btn {
+      margin-top: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .speak-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Card Back Content */
+    .back-meaning {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .example-box {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 14px;
+      border-left: 4px solid var(--primary);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .example-en {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .example-zh {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .speak-sentence-btn {
+      align-self: flex-start;
+      margin-top: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Quiz Mode (單字與片語四選一共用樣式) */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .score-highlight {
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .quiz-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .quiz-word {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .phrase-sentence {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 14px 0 10px;
+      line-height: 1.65;
+      color: var(--text);
+      text-align: left;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 14px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .blank-highlight {
+      display: inline-block;
+      min-width: 84px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      text-align: left;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--success-bg);
+      color: #065f46;
+    }
+
+    .quiz-feedback.err {
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    .next-q-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* List Mode */
+    .search-bar {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      outline: none;
+    }
+
+    .list-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-item {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .word-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .word-item-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .word-item-en {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .word-item-pos {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .word-item-unit {
+      font-size: 0.72rem;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .word-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-item-zh {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .word-item-ex {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+      z-index: 30;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn span.icon {
+      font-size: 1.25rem;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="header-top">
+        <h1>📘 高一英文期末單字王</h1>
+        <button id="starOnlyBtn" class="star-filter-btn" onclick="toggleStarFilter()">
+          ⭐ 只看收藏 (<span id="starCount">0</span>)
+        </button>
+      </div>
+      <div class="unit-pills" id="unitPills">
+        <button class="pill active" data-unit="ALL" onclick="selectUnit('ALL')">全部範圍</button>
+        <button class="pill" data-unit="L07" onclick="selectUnit('L07')">L07 課本</button>
+        <button class="pill" data-unit="L08" onclick="selectUnit('L08')">L08 課本</button>
+        <button class="pill" data-unit="L09" onclick="selectUnit('L09')">L09 課本</button>
+        <button class="pill" data-unit="U10-14" onclick="selectUnit('U10-14')">核單 U10-14</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 單字卡模式 -->
+      <section id="sec-flashcard" class="section active">
+        <div id="fc-empty" class="empty-state" style="display:none;">
+          <div style="font-size:2.5rem;">⭐</div>
+          <p>目前沒有符合條件的單字！<br>請取消「只看收藏」或切換其他單元。</p>
+        </div>
+
+        <div id="fc-wrapper">
+          <div class="card-meta">
+            <span class="badge" id="fc-unit-badge">L07</span>
+            <span id="fc-progress">1 / 10</span>
+          </div>
+
+          <div class="flashcard-scene" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+              <!-- Front -->
+              <div class="card-face card-front">
+                <div class="card-top-actions">
+                  <span style="font-size:0.8rem;color:#94a3b8;font-weight:600;">FRONT</span>
+                  <button class="icon-btn star-btn" id="fc-star-front" onclick="toggleCurrentStar(event)">★</button>
+                </div>
+                <div class="word-center">
+                  <div class="word-text" id="fc-word">triumph</div>
+                  <div class="pos-text" id="fc-pos">n. [U, C]</div>
+                  <br />
+                  <button class="speak-pill-btn" onclick="speakCurrentWord(event)">
+                    🔊 真人發音
+                  </button>
+                </div>
+                <div class="tap-hint">👆 點擊卡片翻面查看中文與例句</div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-face card-back">
+                <div class="card-top-actions">
+                  <button class="icon-btn" onclick="speakCurrentWord(event)" title="朗讀單字">🔊</button>
+                  <button class="icon-btn star-btn" id="fc-star-back" onclick="toggleCurrentStar(event)">★</button>
+                </div>
+                <div style="margin-top:8px;">
+                  <div class="back-meaning" id="fc-meaning">勝利；成就</div>
+                </div>
+                <div class="example-box">
+                  <div class="example-en" id="fc-ex-en">The soccer team's moment of triumph came when the final goal was scored.</div>
+                  <div class="example-zh" id="fc-ex-zh">那支足球隊在進了最後一球時，迎來了他們的勝利時刻。</div>
+                  <button class="speak-sentence-btn" onclick="speakCurrentExample(event)">🔈 朗讀例句</button>
+                </div>
+                <div class="tap-hint" style="margin-top:8px;">👆 點擊卡片翻回正面</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-controls">
+            <button class="nav-btn" onclick="prevCard()">⬅️ 上一個</button>
+            <button class="nav-btn primary" onclick="nextCard()">下一個 ➡️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 單字四選一測驗模式 -->
+      <section id="sec-quiz" class="section">
+        <div class="quiz-header">
+          <span>得分：<span class="score-highlight" id="quiz-score">0</span> 分</span>
+          <span>進度：<span id="quiz-count">0</span> 題（答對 <span id="quiz-correct">0</span>）</span>
+        </div>
+
+        <div id="quiz-empty" class="empty-state" style="display:none;">
+          <div style="font-size:2.5rem;">📝</div>
+          <p>單字數量不足 4 個，無法產生四選一題目！<br>請多收藏幾個單字或切換至全部範圍。</p>
+        </div>
+
+        <div id="quiz-box" class="quiz-card">
+          <span class="badge" id="q-unit">L07</span>
+          <div class="quiz-word" id="q-word">triumph</div>
+          <div style="color:var(--text-muted);font-size:0.9rem;margin-bottom:6px;" id="q-pos">n. [U, C]</div>
+          <button class="speak-pill-btn" style="margin-top:4px;padding:6px 14px;font-size:0.85rem;" onclick="speakQuizWord()">
+            🔊 聽發音
+          </button>
+
+          <div class="quiz-options" id="q-options"></div>
+
+          <div class="quiz-feedback" id="q-feedback"></div>
+          <button class="next-q-btn" id="q-next-btn" onclick="generateQuestion()">下一題 ➡️</button>
+        </div>
+      </section>
+
+      <!-- 3. 片語四選一測驗模式 -->
+      <section id="sec-phrase" class="section">
+        <div class="quiz-header">
+          <span>得分：<span class="score-highlight" id="ph-score">0</span> 分</span>
+          <span>進度：<span id="ph-count">0</span> 題（答對 <span id="ph-correct">0</span>）</span>
+        </div>
+
+        <div class="quiz-card">
+          <span class="badge" id="ph-unit">L07 片語</span>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-top:6px;">請選出最適合填入空格的課本片語：</div>
+
+          <div class="phrase-sentence" id="ph-sentence"></div>
+
+          <div class="quiz-options" id="ph-options"></div>
+
+          <div class="quiz-feedback" id="ph-feedback"></div>
+          <button class="next-q-btn" id="ph-next-btn" onclick="generatePhraseQuestion()">下一題 ➡️</button>
+        </div>
+      </section>
+
+      <!-- 4. 單字列表與收藏 -->
+      <section id="sec-list" class="section">
+        <input type="text" id="searchInput" class="search-bar" placeholder="🔍 搜尋英文單字或中文解釋..." oninput="renderList()" />
+        <div class="list-count" id="listCount">共 0 個單字</div>
+        <div class="word-list" id="wordList"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <button class="tab-btn active" data-tab="flashcard" onclick="switchTab('flashcard')">
+        <span class="icon">🃏</span>
+        <span>單字卡</span>
+      </button>
+      <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
+        <span class="icon">📝</span>
+        <span>單字測驗</span>
+      </button>
+      <button class="tab-btn" data-tab="phrase" onclick="switchTab('phrase')">
+        <span class="icon">🧩</span>
+        <span>片語測驗</span>
+      </button>
+      <button class="tab-btn" data-tab="list" onclick="switchTab('list')">
+        <span class="icon">📋</span>
+        <span>單字列表</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 完整單字資料庫 (L07, L08, L09 + 核單 U10-U14)
+    // ==========================================
+    const VOCAB_DATA = [
+      // --- L07 ---
+      { id: "L07-1", unit: "L07", word: "triumph", pos: "n. [U, C]", meaning: "勝利；成就；得意", en: "The soccer team's moment of triumph came when the final goal was scored.", zh: "那支足球隊在進了最後一球時，迎來了他們的勝利時刻。" },
+      { id: "L07-2", unit: "L07", word: "apply", pos: "vi.", meaning: "申請；報名", en: "To apply for the job, Mary had to fill out several forms and send them to the company.", zh: "Mary為了申請這份工作，必須填寫好幾份表格並寄給這家公司。" },
+      { id: "L07-3", unit: "L07", word: "application", pos: "n. [U, C]", meaning: "申請；申請書", en: "In Joy's letter of application, she explained why she wanted to study at the university.", zh: "Joy在她的申請信中解釋了她為什麼想在該大學就讀。" },
+      { id: "L07-4", unit: "L07", word: "applicant", pos: "n. [C]", meaning: "申請人；應徵者", en: "A suitable applicant for the position of manager will be someone with strong leadership skills.", zh: "適合經理職位的應徵者將是一個具有強大領導力的人。" },
+      { id: "L07-5", unit: "L07", word: "instrument", pos: "n. [C]", meaning: "樂器；儀器", en: "Harry can play several instruments, such as the piano and the trumpet.", zh: "Harry能演奏好幾種樂器，比如鋼琴和小號。" },
+      { id: "L07-6", unit: "L07", word: "somehow", pos: "adv.", meaning: "以某種方式；不知怎麼地", en: "When Gina lost her keys, her dog somehow knew exactly where to find them.", zh: "當Gina弄丟她的鑰匙時，她的狗不知怎麼地準確地知道在哪裡找到它們。" },
+      { id: "L07-7", unit: "L07", word: "barely", pos: "adv.", meaning: "幾乎不", en: "Justin and Kate could barely believe their ears when the doctor told them they were going to have twins.", zh: "當醫生告訴Justin和Kate他們將會有雙胞胎時，他們幾乎不敢相信自己的耳朵。" },
+      { id: "L07-8", unit: "L07", word: "bare", pos: "adj.", meaning: "赤裸的", en: "It is traditional in Thailand to enter temples in bare feet or socks.", zh: "在泰國，進入寺廟時傳統上要打赤腳或穿襪子。" },
+      { id: "L07-9", unit: "L07", word: "invaluable", pos: "adj.", meaning: "非常寶貴的", en: "Eric's grandma has a lot of life experience, so her advice is invaluable to him.", zh: "Eric的祖母擁有豐富的人生經驗，所以她的建議對他來說非常寶貴。" },
+      { id: "L07-10", unit: "L07", word: "encouragement", pos: "n. [U]", meaning: "鼓勵；鼓舞", en: "My mom's encouragement helped me feel less nervous before the school play.", zh: "我媽媽的鼓勵幫助我在學校戲劇表演前感到不那麼緊張。" },
+      { id: "L07-11", unit: "L07", word: "encourage", pos: "vt.", meaning: "鼓勵", en: "Sarah's friends encouraged her to improve her health by jogging every morning.", zh: "Sarah的朋友們鼓勵她透過每天早上慢跑來改善健康。" },
+      { id: "L07-12", unit: "L07", word: "discourage", pos: "vt.", meaning: "阻止；勸阻", en: "Because Lisa's parents worried about her safety, they discouraged her from staying out late.", zh: "因為Lisa的父母擔心她的安全，他們阻止她晚上在外面待到太晚。" },
+      { id: "L07-13", unit: "L07", word: "concert", pos: "n. [C]", meaning: "音樂會", en: "Tom and Karen went to a classical concert to celebrate one year of marriage.", zh: "Tom和Karen去參加了一場古典音樂會，以慶祝他們結婚一周年。" },
+      { id: "L07-14", unit: "L07", word: "receive", pos: "vt.", meaning: "收到；獲得", en: "Andy received a pair of gloves from his girlfriend as a Christmas gift.", zh: "Andy從他女朋友那裡收到了一雙手套作為聖誕禮物。" },
+      { id: "L07-15", unit: "L07", word: "dazzle", pos: "vt.", meaning: "使讚嘆；使目眩", en: "During his performance, the guitar player dazzled the audience with his unbelievable skills.", zh: "在他的表演中，吉他手用他不可思議的技巧讓觀眾讚嘆。" },
+      { id: "L07-16", unit: "L07", word: "potential", pos: "n. [U] / adj.", meaning: "潛力；可能性；潛在的", en: "With the help of their new coach, the baseball players are able to reach their full potential.", zh: "在新教練的幫助下，這些棒球選手能夠在比賽中完全發揮他們的潛力。" },
+      { id: "L07-17", unit: "L07", word: "scream", pos: "n. [C] / vi.", meaning: "尖叫", en: "The children let out screams of delight during the roller-coaster ride.", zh: "孩子們在乘坐雲霄飛車時發出了歡樂的尖叫聲。" },
+      { id: "L07-18", unit: "L07", word: "dizzy", pos: "adj.", meaning: "頭暈目眩的", en: "When my favorite band announced that they were coming to perform, I felt dizzy with excitement.", zh: "當我最喜歡的樂團宣布他們要來表演時，我因興奮而感到暈眩。" },
+      { id: "L07-19", unit: "L07", word: "overseas", pos: "adv. / adj.", meaning: "在海外；海外的", en: "After Tina quit her job, she lived overseas in South America for a year.", zh: "Tina辭掉工作後，在海外的南美洲生活了一年。" },
+      { id: "L07-20", unit: "L07", word: "determination", pos: "n. [U]", meaning: "決心", en: "Kevin showed strong determination to improve his swimming skills by practicing hard.", zh: "Kevin藉由努力練習，展現他想提升游泳技術的強烈決心。" },
+      { id: "L07-21", unit: "L07", word: "determine", pos: "vt.", meaning: "決定；影響", en: "The meeting will determine when we can start hiring new workers.", zh: "這場會議將決定我們何時可以開始招募新員工。" },
+      { id: "L07-22", unit: "L07", word: "faith", pos: "n. [U]", meaning: "信心；信任", en: "Although we were losing at halftime, our teacher had faith in our ability to win.", zh: "儘管我們在中場休息時落後，但我們的老師對我們贏得比賽的能力有信心。" },
+      { id: "L07-23", unit: "L07", word: "faithful", pos: "adj.", meaning: "忠誠的；忠實的", en: "At their wedding, Nick and Fiona promised to remain faithful to each other forever.", zh: "在他們的婚禮上，Nick和Fiona承諾永遠對彼此保持忠誠。" },
+      { id: "L07-24", unit: "L07", word: "pursue", pos: "vt.", meaning: "追求；追逐", en: "Harriet practices very hard to pursue her goal of becoming a successful dancer.", zh: "Harriet非常努力練習以追求她成為一名成功舞者的目標。" },
+      { id: "L07-25", unit: "L07", word: "pursuit", pos: "n. [U]", meaning: "追求", en: "Many young people are leaving this poor village in pursuit of a better job.", zh: "許多年輕人正離開這個貧窮的村莊以追求更好的工作。" },
+
+      // --- L08 ---
+      { id: "L08-1", unit: "L08", word: "familiar", pos: "adj.", meaning: "熟悉的", en: "Japanese cartoon characters such as Doraemon and Pikachu are familiar to kids all over the world.", zh: "日本卡通人物，像是多啦A夢和皮卡丘，全世界的小孩子都熟悉。" },
+      { id: "L08-2", unit: "L08", word: "urge", pos: "n. [C] / vt.", meaning: "衝動；催促", en: "Jason had an urge to change his daily routine, so he went swimming after work.", zh: "Jason有一股衝動想改變他的每天例行公事，所以他下班後去游泳。" },
+      { id: "L08-3", unit: "L08", word: "strategy", pos: "n. [C]", meaning: "策略", en: "The salesman's strategy for closing a deal is to describe the product's best features.", zh: "這個業務達成買賣的策略是描述產品的最佳特色。" },
+      { id: "L08-4", unit: "L08", word: "visible", pos: "adj.", meaning: "看得見的", en: "In the sky there are 9,096 stars that are visible to the naked eye.", zh: "天空中有9,096顆星星是肉眼可以看見的。" },
+      { id: "L08-5", unit: "L08", word: "purchase", pos: "vt. / n. [C]", meaning: "購買", en: "Many people like to purchase goods inside international airports because they don't need to pay taxes.", zh: "許多人喜歡在國際機場內購買商品，因為他們不需付稅金。" },
+      { id: "L08-6", unit: "L08", word: "profitable", pos: "adj.", meaning: "有利潤的", en: "The locals that live near this harbor have opened several highly profitable seafood restaurants.", zh: "住在這個港口附近的當地人已經開了幾家高利潤的海產餐廳。" },
+      { id: "L08-7", unit: "L08", word: "profit", pos: "vi. / n. [C]", meaning: "獲得好處；利潤", en: "The couple hope to make a profit by selling their house for much more than they paid.", zh: "這對夫妻希望能夠以高於買屋的房價來賣屋，以獲取利潤。" },
+      { id: "L08-8", unit: "L08", word: "similarly", pos: "adv.", meaning: "同樣地；相似地", en: "Many Arctic birds fly south when winter approaches. Similarly, monarch butterflies fly to warmer places.", zh: "許多極地地區的鳥在冬天來臨時飛往南方。同樣地，帝王斑蝶會飛到比較溫暖的地方。" },
+      { id: "L08-9", unit: "L08", word: "similar", pos: "adj.", meaning: "相似的", en: "These two kinds of fish are similar in appearance but taste quite different.", zh: "這兩種魚在外表看起來很相似，但吃起來相當不一樣。" },
+      { id: "L08-10", unit: "L08", word: "similarity", pos: "n. [U, C]", meaning: "相似性；相似處", en: "One of the similarities between Austria and Germany is that the official language is German.", zh: "奧地利和德國之間的相似處之一，就是官方語言都是德語。" },
+      { id: "L08-11", unit: "L08", word: "aim", pos: "vt. / n. [C]", meaning: "針對；目的；目標", en: "This picture book is aimed primarily at children under the age of five.", zh: "這本繪本主要針對五歲以下的兒童。" },
+      { id: "L08-12", unit: "L08", word: "impulse", pos: "n. [U, C]", meaning: "衝動", en: "Kate bought an expensive pair of shoes on impulse but later realized she didn't need them.", zh: "Kate在衝動之下買了一雙很貴的鞋，但後來了解到她並不需要它們。" },
+      { id: "L08-13", unit: "L08", word: "display", pos: "vt. / n. [U, C]", meaning: "展示；陳列；展覽", en: "The scooter shop displays some of its most popular models on the front sidewalk.", zh: "這間機車行在店前的人行道上展示一些最受歡迎的機車車種。" },
+      { id: "L08-14", unit: "L08", word: "offer", pos: "n. [C] / vt.", meaning: "特價；提供", en: "The buy-two-get-one-free offer on all baked items at this bakery will only last until October 31.", zh: "這間麵包店裡所有烘焙產品買二送一的特價，將只持續到十月三十一日。" },
+      { id: "L08-15", unit: "L08", word: "customer", pos: "n. [C]", meaning: "顧客；客戶", en: "Mrs. Stewart is used to dealing with angry people because she handles all the customer complaints.", zh: "Stewart太太習慣應付生氣的人，因為她為一間大商店處理所有的客訴。" },
+      { id: "L08-16", unit: "L08", word: "advantage", pos: "n. [U, C]", meaning: "優勢；有利條件", en: "Jason's height gave him an advantage in the high jump competition.", zh: "Jason的身高讓他在跳高比賽上有優勢。" },
+      { id: "L08-17", unit: "L08", word: "eventually", pos: "adv.", meaning: "最後；終於", en: "Raymond failed the GEPT the first time, but he tried again and eventually got an excellent score.", zh: "Raymond第一次全民英檢沒考過，但他再次嘗試，最後得到很棒的成績。" },
+      { id: "L08-18", unit: "L08", word: "trap", pos: "n. [C] / vt.", meaning: "圈套；困住", en: "When the boy acted like he was crying, the mother fell into his trap and bought the cookies.", zh: "當這個男孩裝哭時，他媽媽掉進他的圈套而買了餅乾給他。" },
+      { id: "L08-19", unit: "L08", word: "aware", pos: "adj.", meaning: "知道；意識到", en: "None of the students was aware that their teacher was actually a famous author.", zh: "沒有一位學生知道他們的老師事實上是一位有名的作家。" },
+      { id: "L08-20", unit: "L08", word: "awareness", pos: "n. [U]", meaning: "意識；認識", en: "The main aim of World AIDS Day is to raise our awareness of AIDS.", zh: "世界愛滋病日最主要的目標是要提升我們對愛滋病的認識。" },
+      { id: "L08-21", unit: "L08", word: "clever", pos: "adj.", meaning: "聰明的", en: "The teacher was really impressed with the students' clever ideas in their reports.", zh: "老師對於學生們報告裡聰明的點子印象非常深刻。" },
+
+      // --- L09 ---
+      { id: "L09-1", unit: "L09", word: "detailed", pos: "adj.", meaning: "詳細的；細緻的", en: "The art college students were asked to write a detailed description of their favorite work of art.", zh: "這些藝術學院的學生被要求對於他們最喜愛的藝術作品寫一份詳細的描述。" },
+      { id: "L09-2", unit: "L09", word: "detail", pos: "n. [C, U]", meaning: "細節", en: "Zushi Temple in Sanxia is famous for the details on its walls and roofs.", zh: "三峽祖師廟以其牆上以及屋頂上的細節而聞名。" },
+      { id: "L09-3", unit: "L09", word: "mess", pos: "n. sing.", meaning: "凌亂；髒亂", en: "A week after the typhoon left the country, many areas were in a mess.", zh: "在這個颱風遠離這個國家一週後，許多地區一片凌亂。" },
+      { id: "L09-4", unit: "L09", word: "messy", pos: "adj.", meaning: "凌亂的；髒亂的", en: "The teacher refused to accept Brian's report because his handwriting was too messy.", zh: "這個老師拒絕收Brian的報告，因為他的字跡實在是太亂了。" },
+      { id: "L09-5", unit: "L09", word: "express", pos: "vt.", meaning: "表達", en: "Lady Gaga uses music to express her view that people are different but equal.", zh: "Lady Gaga用音樂來表達她認為人們生而不同但同為平等的觀點。" },
+      { id: "L09-6", unit: "L09", word: "expression", pos: "n. [U, C]", meaning: "表達", en: "Freedom of expression means that we can say anything, but this should not harm others.", zh: "表達的自由意味著我們可以說任何話，但這並不應該傷害他人。" },
+      { id: "L09-7", unit: "L09", word: "opinion", pos: "n. [C]", meaning: "想法；意見", en: "In Cassandra's opinion, borrowing books from the library is smarter than buying them.", zh: "依Cassandra之見，從圖書館借書比去買書還要聰明。" },
+      { id: "L09-8", unit: "L09", word: "contrast", pos: "vt. / n. [C, U]", meaning: "對比；對照", en: "There are many contrasts between my two favorite movies; one is a musical and the other is a drama.", zh: "兩部我最喜歡的電影間有許多對比；一部是音樂劇，而另一部則是劇情片。" },
+      { id: "L09-9", unit: "L09", word: "horror", pos: "n. [U]", meaning: "可怕；恐怖；恐懼", en: "The kids watched in horror as the lions tore the deer to pieces on a wildlife TV show.", zh: "孩子們很害怕地看著野生動物電視節目中，獅子們把鹿撕成碎塊。" },
+      { id: "L09-10", unit: "L09", word: "horrible", pos: "adj.", meaning: "可怕的；令人害怕的", en: "The whole world was shocked by the horrible news that the World Trade Center was under attack.", zh: "全世界因為世貿中心遭受到攻擊的恐怖新聞而感到震驚。" },
+      { id: "L09-11", unit: "L09", word: "horrify", pos: "vt.", meaning: "使人恐懼；驚嚇", en: "It horrified Orlando to find out how much garbage is floating around in the ocean.", zh: "發現到有多少垃圾正漂浮在海洋各處時，Orlando感到驚嚇。" },
+      { id: "L09-12", unit: "L09", word: "innocence", pos: "n. [U]", meaning: "無辜；純真", en: "The salesman was good at getting customers to buy his products because he had a look of innocence.", zh: "這個業務員很擅長讓顧客們購買他的產品，因為他有一個純真的外表。" },
+      { id: "L09-13", unit: "L09", word: "innocent", pos: "adj.", meaning: "無辜的；純真的", en: "The young travelers were so innocent that they didn't realize they needed to lock their hotel room.", zh: "年輕的旅行者是如此的天真，以致於他們不了解他們必須把旅館房間上鎖。" },
+      { id: "L09-14", unit: "L09", word: "violence", pos: "n. [U]", meaning: "暴力", en: "Most people would agree that the use of violence against children is not right in any situation.", zh: "多數人同意不管在任何情況下用暴力來對孩子就是不對的。" },
+      { id: "L09-15", unit: "L09", word: "violent", pos: "adj.", meaning: "暴力的", en: "The football player was removed from the game due to his repeated violent behavior on the field.", zh: "這位足球員因為在球場上一再出現暴力行為，而被從比賽中剔除。" },
+      { id: "L09-16", unit: "L09", word: "visual", pos: "adj.", meaning: "視覺的", en: "Debra loves all kinds of visual arts, including pottery, paintings, drawings, and films.", zh: "Debra喜歡各式各樣的視覺藝術，包括陶藝、油畫、圖畫和電影。" },
+      { id: "L09-17", unit: "L09", word: "pollution", pos: "n. [U]", meaning: "汙染", en: "This machine can check the level of air pollution in your apartment and help reduce it.", zh: "這個機器可以檢查出在你的公寓裡空氣汙染的程度，並且幫助降低它。" },
+      { id: "L09-18", unit: "L09", word: "pollute", pos: "vt.", meaning: "汙染", en: "The seaside factory was polluting the ocean with poisonous chemicals.", zh: "那間海邊的工廠正用有毒的化學物質汙染著海洋。" },
+      { id: "L09-19", unit: "L09", word: "permission", pos: "n. [U]", meaning: "許可；准許", en: "You need to get special permission for the video camera in the museum.", zh: "在這個博物館裡你需要特別的許可才能使用攝影機。" },
+      { id: "L09-20", unit: "L09", word: "permit", pos: "vt.", meaning: "許可；准許", en: "When the seat belt signs are on, passengers on the airplane are not permitted to stand up.", zh: "當繫上安全帶的警示燈亮起時，飛機上的乘客不被允許站起來。" },
+      { id: "L09-21", unit: "L09", word: "effort", pos: "n. [U, C]", meaning: "努力", en: "Cassandra put a lot of effort into her science project and her teacher praised it in the end.", zh: "Cassandra很努力的做她的科學作業，且最後老師稱讚它。" },
+      { id: "L09-22", unit: "L09", word: "community", pos: "n. [C]", meaning: "社區", en: "Leaders of various local communities are meeting today to express their ideas.", zh: "許多當地社區的領導者今天將聚在一起，來表達他們的想法。" },
+      { id: "L09-23", unit: "L09", word: "associate", pos: "vt.", meaning: "聯想", en: "Most people in Taiwan associate Beethoven's 'For Elise' with the coming of the garbage truck.", zh: "在臺灣大部分的人都會把貝多芬的〈給愛麗絲〉和垃圾車的到來聯想在一起。" },
+      { id: "L09-24", unit: "L09", word: "criminal", pos: "adj. / n. [C]", meaning: "犯罪的；罪犯", en: "Studies show that better education can lead to a drop in criminal behavior.", zh: "研究顯示，較好的教育可以導致犯罪行為的降低。" },
+      { id: "L09-25", unit: "L09", word: "crime", pos: "n. [U, C]", meaning: "犯罪行為", en: "Taiwan has one of the lowest rates of violent crime in the world.", zh: "臺灣的暴力犯罪率是全世界最低的國家之一。" },
+      { id: "L09-26", unit: "L09", word: "destructive", pos: "adj.", meaning: "破壞性的；毀滅性的", en: "It is hard for most people to imagine the destructive power of modern bombs.", zh: "對大部分人來說，很難想像現代的炸彈所具有的毀滅性力量。" },
+      { id: "L09-27", unit: "L09", word: "destroy", pos: "vt.", meaning: "破壞；毀滅", en: "The strong winds completely destroyed the wooden fence around the farmer's land.", zh: "強風完全破壞了這位農夫的土地周圍的木圍欄。" },
+
+      // --- 核單 U10 ---
+      { id: "U10-1", unit: "U10-14", word: "comfort", pos: "n. [U] / vt.", meaning: "安慰；舒適；安撫", en: "Katie hugged the child to give him comfort after he fell.", zh: "凱蒂在那孩子跌倒後抱抱他給他安慰。" },
+      { id: "U10-2", unit: "U10-14", word: "anxious", pos: "adj.", meaning: "焦慮的；擔心的", en: "Veronica is always anxious when waiting for the results of any medical test.", zh: "薇若妮卡不管在等什麼醫療檢查的結果都會焦躁不安。" },
+      { id: "U10-3", unit: "U10-14", word: "fit", pos: "adj. / v. / n.", meaning: "健康的；容納；合適", en: "Ryan is very fit because he exercises every day and eats only healthy food.", zh: "瑞安非常健康因為他每天運動且只吃健康的食物。" },
+      { id: "U10-4", unit: "U10-14", word: "claim", pos: "vt. / n. [C]", meaning: "宣稱；領取；奪命", en: "Mr. Pierce claims to own a rare comic book.", zh: "皮爾斯先生聲稱擁有一本稀有的漫畫書。" },
+      { id: "U10-5", unit: "U10-14", word: "success", pos: "n. [U, C]", meaning: "成功；勝利", en: "Vanessa never measured her success in financial terms.", zh: "凡妮莎從來不用金錢來衡量她的成就。" },
+      { id: "U10-6", unit: "U10-14", word: "weight", pos: "n. [U, C]", meaning: "體重；重量", en: "Going jogging can help you lose weight.", zh: "慢跑能幫助你減重。" },
+      { id: "U10-7", unit: "U10-14", word: "truth", pos: "n. [U]", meaning: "實情；真相", en: "Simon always tells the truth, so you can believe what he says.", zh: "賽門總是說實話，所以你可以相信他所說的。" },
+      { id: "U10-8", unit: "U10-14", word: "false", pos: "adj.", meaning: "虛假的；錯誤的", en: "The famous actor always uses a false name when he checks in at a hotel.", zh: "那位名演員登記入住飯店時向來都用假名。" },
+      { id: "U10-9", unit: "U10-14", word: "belief", pos: "n. [U, C]", meaning: "信念；看法；信仰", en: "I don't agree with Nigel's belief that people only think about themselves.", zh: "我不認同奈傑爾認為人們都只為自己著想的看法。" },
+      { id: "U10-10", unit: "U10-14", word: "energy", pos: "n. [U]", meaning: "精力；活力；能量", en: "It's a waste of energy to be angry over such minor incidents.", zh: "為這點小事生氣是浪費精力。" },
+      { id: "U10-11", unit: "U10-14", word: "speed", pos: "vi. / vt. / n.", meaning: "加速；超速；速度", en: "It's dangerous to speed on a scooter.", zh: "騎機車超速很危險。" },
+      { id: "U10-12", unit: "U10-14", word: "effect", pos: "n. [C, U]", meaning: "作用；效果；影響", en: "The medicine had no effect on his cold.", zh: "這種藥對他的感冒沒有效。" },
+      { id: "U10-13", unit: "U10-14", word: "suggestion", pos: "n. [C, U]", meaning: "建議", en: "Do you have suggestions of where we could take the client for dinner?", zh: "你對要帶客戶去哪裡用餐有任何建議嗎？" },
+      { id: "U10-14", unit: "U10-14", word: "unrealistic", pos: "adj.", meaning: "不切實際的", en: "After realizing it was unrealistic, our manager pushed the deadline back a week.", zh: "了解原先的期限不切實際後，經理就把時間往後延一週了。" },
+      { id: "U10-15", unit: "U10-14", word: "accurate", pos: "adj.", meaning: "正確的；準確的", en: "We need accurate information for our report.", zh: "我們的報告需要正確的資料。" },
+      { id: "U10-16", unit: "U10-14", word: "sensible", pos: "adj.", meaning: "理智的；合理的；明智的", en: "Joan is a sensible girl and always makes the right decision.", zh: "瓊是個聰明的女孩，總是做出正確的決定。" },
+      { id: "U10-17", unit: "U10-14", word: "fiction", pos: "n. [U, C]", meaning: "虛構事實；小說", en: "Jonathon believes Melinda's story, but I think it is mostly fiction.", zh: "強納森相信梅琳達的故事，但我覺得那大部分是虛構的。" },
+      { id: "U10-18", unit: "U10-14", word: "disguise", pos: "vt. / n. [C, U]", meaning: "假扮；喬裝；掩飾", en: "She tried to force a fake smile, but she couldn't disguise her anger.", zh: "她試著勉強假笑，卻無法掩藏怒氣。" },
+
+      // --- 核單 U11 ---
+      { id: "U11-1", unit: "U10-14", word: "wonder", pos: "vt. / vi. / n.", meaning: "想知道；奇觀；驚奇", en: "I wonder whether it will rain tomorrow.", zh: "我想知道明天會不會下雨。" },
+      { id: "U11-2", unit: "U10-14", word: "tropical", pos: "adj.", meaning: "熱帶的；濕熱的", en: "Much of northern Australia is covered in tropical rainforest.", zh: "澳洲北部大多覆蓋著熱帶雨林。" },
+      { id: "U11-3", unit: "U10-14", word: "tend", pos: "vi. / vt.", meaning: "傾向；易於；照顧", en: "Michael tends to walk faster than everyone else.", zh: "麥可走路往往比所有人還快。" },
+      { id: "U11-4", unit: "U10-14", word: "theory", pos: "n. [C, U]", meaning: "理論；學說；觀點", en: "The scientist tested her theory in the laboratory.", zh: "那位科學家在實驗室試驗她的理論。" },
+      { id: "U11-5", unit: "U10-14", word: "sweat", pos: "vi. / n. [U]", meaning: "出汗；流汗；汗水", en: "I sweat a lot during summer.", zh: "我夏天很會流汗。" },
+      { id: "U11-6", unit: "U10-14", word: "focus", pos: "vt. / vi. / n.", meaning: "集中；關注；焦點", en: "This book focuses on Taipei's history.", zh: "這本書著重在台北的歷史。" },
+      { id: "U11-7", unit: "U10-14", word: "actually", pos: "adv.", meaning: "事實上；其實；的確", en: "Actually, I'm Canadian, not American.", zh: "事實上我是加拿大人，不是美國人。" },
+      { id: "U11-8", unit: "U10-14", word: "variety", pos: "n. [S, U, C]", meaning: "各式各樣；多樣性；種類", en: "That store sells a variety of tables.", zh: "那間店賣各式各樣的桌子。" },
+      { id: "U11-9", unit: "U10-14", word: "available", pos: "adj.", meaning: "可利用的；可得到的；有空的", en: "There aren't any rooms available at this hotel, so we'll have to go to another one.", zh: "這間旅館沒有空房了，所以我們必須去另一間。" },
+      { id: "U11-10", unit: "U10-14", word: "grain", pos: "n. [U, C]", meaning: "穀物；穀粒", en: "When the price of grain went up, the price of bread also rose.", zh: "穀物的價格上漲時，麵包價格也跟著漲。" },
+      { id: "U11-11", unit: "U10-14", word: "source", pos: "n. [C]", meaning: "來源；產地；根源", en: "This plant is a source of food for some animals.", zh: "這種植物是某些動物的食物來源。" },
+      { id: "U11-12", unit: "U10-14", word: "range", pos: "n. [C, U] / vi.", meaning: "範圍；變動", en: "Prices range from ten to fifty dollars.", zh: "價格從十元到五十元不等。" },
+      { id: "U11-13", unit: "U10-14", word: "mixture", pos: "n. [S, C]", meaning: "混合；混合物", en: "He put a mixture of honey and chocolate on the bread.", zh: "他把蜂蜜和巧克力混合塗在麵包上。" },
+      { id: "U11-14", unit: "U10-14", word: "besides", pos: "adv. / prep.", meaning: "此外；而且；除了…之外", en: "Besides baseball, I play soccer and tennis.", zh: "除了打棒球之外，我還踢足球和打網球。" },
+      { id: "U11-15", unit: "U10-14", word: "deny", pos: "vt.", meaning: "否認；拒絕給予", en: "The man could not deny he had been there.", zh: "那名男子無法否認他去過那裡。" },
+      { id: "U11-16", unit: "U10-14", word: "dare", pos: "vt. / n. [C]", meaning: "向…挑戰；膽敢", en: "No one dared to get close to the angry bear.", zh: "沒有人敢接近那頭發怒的熊。" },
+
+      // --- 核單 U12 ---
+      { id: "U12-1", unit: "U10-14", word: "landmark", pos: "n. [C]", meaning: "地標；里程碑", en: "Taipei 101 is perhaps Taiwan's most famous landmark.", zh: "台北一○一也許是台灣最知名的地標。" },
+      { id: "U12-2", unit: "U10-14", word: "average", pos: "n. [C, U] / adj.", meaning: "平均數；平均的；一般的", en: "The average weight of a koala is eight kilograms.", zh: "一隻無尾熊的平均重量是八公斤。" },
+      { id: "U12-3", unit: "U10-14", word: "maximum", pos: "n. [C] / adj.", meaning: "最大值；最大的", en: "The maximum weight that this elevator can hold is five hundred kilograms.", zh: "這部電梯可乘載的容量上限是五百公斤。" },
+      { id: "U12-4", unit: "U10-14", word: "per", pos: "prep.", meaning: "每；每一", en: "Tom's company plans to put out only one new product per year.", zh: "湯姆的公司打算每年只推出一種新產品。" },
+      { id: "U12-5", unit: "U10-14", word: "frequency", pos: "n. [U, C]", meaning: "頻率；發生次數", en: "Customer complaints were coming in with increased frequency.", zh: "客戶投訴的頻率越來越高了。" },
+      { id: "U12-6", unit: "U10-14", word: "assume", pos: "vt.", meaning: "假定；假設；認為；就任", en: "Tom is often late, and I assume he will be late again today.", zh: "湯姆經常遲到，我猜他今天又會遲到。" },
+      { id: "U12-7", unit: "U10-14", word: "infection", pos: "n. [U, C]", meaning: "感染；傳染病", en: "This medicine will help clear up the infection.", zh: "這種藥有助於消除感染。" },
+      { id: "U12-8", unit: "U10-14", word: "continuous", pos: "adj.", meaning: "連續不斷的；持續的", en: "This week there were three days of continuous rain.", zh: "這個星期連續下了三天雨。" },
+      { id: "U12-9", unit: "U10-14", word: "moist", pos: "adj.", meaning: "濕潤的；潮濕的", en: "Alex used a moist cloth to clean the table.", zh: "艾力克斯用濕布擦桌子。" },
+      { id: "U12-10", unit: "U10-14", word: "rage", pos: "n. [U, C] / vi.", meaning: "盛怒；狂怒；激烈進行", en: "Cole is trying to find ways to manage his rage.", zh: "科爾正試著找方法來處理他暴怒的情緒。" },
+      { id: "U12-11", unit: "U10-14", word: "grief", pos: "n. [U, C]", meaning: "悲傷；悲痛", en: "Grief is normal when someone you love has died.", zh: "你摯愛的人去世時，悲傷是很正常的。" },
+      { id: "U12-12", unit: "U10-14", word: "decrease", pos: "vt. / vi. / n.", meaning: "減少；降低", en: "The mayor wanted to decrease crime in the city.", zh: "市長想要降低城市裡的犯罪行為。" },
+      { id: "U12-13", unit: "U10-14", word: "harmful", pos: "adj.", meaning: "有害的", en: "This plant is harmful to cats if they eat it, so you shouldn't keep it in the house.", zh: "貓如果吃了這種植物會對牠們有害，所以你不應把它放在屋裡。" },
+      { id: "U12-14", unit: "U10-14", word: "float", pos: "vi. / vt.", meaning: "漂；浮；浮動", en: "The children watched the lantern float down the river.", zh: "孩子們看著燈籠沿著河流往下游漂去。" },
+      { id: "U12-15", unit: "U10-14", word: "weep", pos: "vi. / vt.", meaning: "哭泣；流淚", en: "The girl wept when she fell and scraped her knee.", zh: "當那個女孩摔倒並擦傷膝蓋時她哭了。" },
+
+      // --- 核單 U13 ---
+      { id: "U13-1", unit: "U10-14", word: "cartoon", pos: "n. [C]", meaning: "漫畫；卡通", en: "Derek drew a cartoon about his cat, Fluffy.", zh: "德瑞克為他的貓飛飛畫了一幅卡通像。" },
+      { id: "U13-2", unit: "U10-14", word: "character", pos: "n. [C, U]", meaning: "角色；特性；漢字", en: "Puss is my favorite character in the Shrek movies.", zh: "《史瑞克》系列電影中我最喜歡的角色是靴貓。" },
+      { id: "U13-3", unit: "U10-14", word: "comic", pos: "n. [C, P] / adj.", meaning: "漫畫；喜劇的", en: "The character in the comic book has magical powers.", zh: "這本漫畫裡的角色擁有神奇的力量。" },
+      { id: "U13-4", unit: "U10-14", word: "strip", pos: "n. [C] / vt.", meaning: "條；帶；剝去；脫去", en: "The designer sewed together long strips of fabric to make an interesting dress.", zh: "設計師把長布條縫在一起，做成一件有趣的洋裝。" },
+      { id: "U13-5", unit: "U10-14", word: "spark", pos: "vt. / n. [C]", meaning: "激起；引發；火花", en: "The actress sparked a new trend when she dyed her hair blue.", zh: "那位女演員將頭髮染成藍色，引起了一股新潮流。" },
+      { id: "U13-6", unit: "U10-14", word: "intense", pos: "adj.", meaning: "激烈的；極度的；強烈的", en: "Intense fighting broke out between the two sides.", zh: "雙方爆發了激烈的打鬥。" },
+      { id: "U13-7", unit: "U10-14", word: "argument", pos: "n. [C, U]", meaning: "爭論；論點；主張", en: "Julie and her boyfriend had an argument on the phone.", zh: "茱莉和男朋友在電話裡吵了一架。" },
+      { id: "U13-8", unit: "U10-14", word: "illustration", pos: "n. [C]", meaning: "插畫；圖示；圖解", en: "The child couldn't read, but he enjoyed looking at the illustrations in the book.", zh: "這個孩子看不懂文字，但他喜歡看這本書裡面的插畫。" },
+      { id: "U13-9", unit: "U10-14", word: "revise", pos: "vt.", meaning: "修改；改正", en: "You do not need to write a new essay; just revise the old one.", zh: "你不必重寫一篇新文章；只要修改舊的那篇就好了。" },
+      { id: "U13-10", unit: "U10-14", word: "lock", pos: "vt. / vi. / n.", meaning: "把…鎖起來；鎖上；鎖", en: "Sarah locked her notebook in a box so her brother wouldn't read it.", zh: "莎拉把她的筆記本鎖在箱子裡，這樣她的弟弟就不會看到。" },
+      { id: "U13-11", unit: "U10-14", word: "voice", pos: "vt. / n. [C]", meaning: "表達；配音；聲音", en: "Please voice your thoughts at the meeting.", zh: "請在會議中說出你的想法。" },
+      { id: "U13-12", unit: "U10-14", word: "proof", pos: "n. [U, C]", meaning: "證據；證言；檢驗", en: "Do you have proof that he took your bike?", zh: "你有證據他牽走了你的腳踏車嗎？" },
+      { id: "U13-13", unit: "U10-14", word: "comment", pos: "n. [C, U] / vi.", meaning: "評論；意見；發表意見", en: "The president made some funny comments in his speech.", zh: "總統在他的演說中發表了一些風趣的評論。" },
+      { id: "U13-14", unit: "U10-14", word: "imply", pos: "vt.", meaning: "暗示；暗指；意味著", en: "Brett did not mean to imply that you were to blame.", zh: "布雷特無意暗指你該負起責任。" },
+      { id: "U13-15", unit: "U10-14", word: "interpret", pos: "vt.", meaning: "解釋；說明；詮釋", en: "This computer program collects data, but it doesn't know how to interpret it.", zh: "這個電腦程式會蒐集資料，但不會詮釋資料。" },
+      { id: "U13-16", unit: "U10-14", word: "secondary", pos: "adj.", meaning: "次要的；中等的；第二位的", en: "For Kim, making money is secondary to learning.", zh: "對金而言，學習比賺錢來得重要。" },
+
+      // --- 核單 U14 ---
+      { id: "U14-1", unit: "U10-14", word: "amazing", pos: "adj.", meaning: "驚人的；令人讚嘆的", en: "The view from the top of the mountain is amazing.", zh: "山頂上的風景讓人嘆為觀止。" },
+      { id: "U14-2", unit: "U10-14", word: "crop", pos: "n. [C] / vt.", meaning: "農作物；裁切", en: "The rain we had yesterday was good for the crops around here.", zh: "昨天下的那場雨對這附近的農作物有益。" },
+      { id: "U14-3", unit: "U10-14", word: "influence", pos: "vt. / n. [U, C]", meaning: "影響；支配；影響力", en: "What you eat influences your body, so you should choose healthy foods.", zh: "你吃的東西會影響你的身體，因此你要挑選健康的食物。" },
+      { id: "U14-4", unit: "U10-14", word: "mankind", pos: "n. [U]", meaning: "人；人類", en: "Global warming is a threat to all mankind.", zh: "全球暖化對全人類是個威脅。" },
+      { id: "U14-5", unit: "U10-14", word: "significantly", pos: "adv.", meaning: "顯著地；可觀地", en: "After weeks of practice, Wendell sounds significantly better on the piano.", zh: "經過幾個星期的練習，溫德爾的鋼琴彈奏聽起來進步很多。" },
+      { id: "U14-6", unit: "U10-14", word: "corn", pos: "n. [U]", meaning: "玉米", en: "I would like a bowl of corn soup.", zh: "我想要一碗玉米湯。" },
+      { id: "U14-7", unit: "U10-14", word: "wheat", pos: "n. [U]", meaning: "小麥", en: "The farmer walked through the golden wheat field as the sun set.", zh: "農夫在日落時走過金黃色的小麥田。" },
+      { id: "U14-8", unit: "U10-14", word: "climate", pos: "n. [U, C]", meaning: "氣候；風氣；情勢", en: "Climate change has an enormous effect on many species.", zh: "氣候變遷對許多物種有極大的影響。" },
+      { id: "U14-9", unit: "U10-14", word: "sauce", pos: "n. [U, C]", meaning: "醬；調味汁", en: "The chef added some spices and sauces to improve the taste of the dish.", zh: "這位廚師加了一點香料和醬汁來提升這道菜的味道。" },
+      { id: "U14-10", unit: "U10-14", word: "means", pos: "n. [C, P]", meaning: "手段；方法；財力", en: "Lying should not be used as a means of avoiding arguments.", zh: "說謊不應該被用作避免吵架的方式。" },
+      { id: "U14-11", unit: "U10-14", word: "namely", pos: "adv.", meaning: "即；那就是", en: "There is just one food that Dave won't eat, namely tofu.", zh: "戴夫只有一種食物不吃，那就是豆腐。" },
+      { id: "U14-12", unit: "U10-14", word: "prove", pos: "vt.", meaning: "證明；證實", en: "You must prove to me that you can be trusted.", zh: "你必須向我證明你可以讓人信任。" },
+      { id: "U14-13", unit: "U10-14", word: "value", pos: "n. [U, C, P] / vt.", meaning: "價值；價值觀；重視", en: "Wendy believes in the value of education.", zh: "溫蒂深信教育的重要性。" },
+      { id: "U14-14", unit: "U10-14", word: "protein", pos: "n. [U, C]", meaning: "蛋白質", en: "In addition to meat, there are other sources of protein such as tofu and eggs.", zh: "除了肉類，還有其他蛋白質來源，像是豆腐和雞蛋。" },
+      { id: "U14-15", unit: "U10-14", word: "basis", pos: "n. [C]", meaning: "基礎；基本原則", en: "Respect is the basis of a healthy work environment.", zh: "尊重是健康工作環境的基礎。" },
+      { id: "U14-16", unit: "U10-14", word: "increasingly", pos: "adv.", meaning: "漸增地；越來越多地", en: "The pilot grew increasingly nervous when he noticed problems with the airplane.", zh: "駕駛員發現飛機出現問題時，變得越來越緊張。" },
+      { id: "U14-17", unit: "U10-14", word: "diet", pos: "n. [U, C] / v. / adj.", meaning: "飲食；節食；低卡的", en: "Exercise and a healthy diet will pay off for you.", zh: "運動和健康的飲食終會對你有益。" },
+      { id: "U14-18", unit: "U10-14", word: "importance", pos: "n. [U]", meaning: "重要性", en: "This game teaches us about the importance of trust.", zh: "這個遊戲教導我們信任的重要性。" },
+      { id: "U14-19", unit: "U10-14", word: "delicious", pos: "adj.", meaning: "好吃的；美味的", en: "Jonas filled the bowl with some delicious tomato soup.", zh: "喬納斯在碗中裝滿了美味的番茄湯。" }
+    ];
+
+    // ==========================================
+    // 2. 課本片語四選一題庫 (L07, L08, L09)
+    // ==========================================
+    const PHRASE_DATA = [
+      // L07
+      { id: "P07-1", unit: "L07", answer: "tons of", meaning: "大量；許多", sentence: "Emily spends little time with her family because she has ______ work to do every day.", zh: "Emily每天有大量的工作要做，所以她與家人相處的時間很少。" },
+      { id: "P07-2", unit: "L07", answer: "looked for", meaning: "尋找", sentence: "David ______ his lost phone all over the house but couldn't find it.", zh: "David在房子裡到處尋找他丟失的手機，但找不到。" },
+      { id: "P07-3", unit: "L07", answer: "makes a living", meaning: "謀生", sentence: "Joe ______ by working as a cook in an Italian restaurant.", zh: "Joe在一家義大利餐廳擔任廚師來謀生。" },
+      { id: "P07-4", unit: "L07", answer: "looking forward to", meaning: "期待", sentence: "Betsy is really ______ her first trip to Europe this summer.", zh: "Betsy非常期待今年夏天的第一次歐洲之旅。" },
+      { id: "P07-5", unit: "L07", answer: "carried away", meaning: "陶醉；激動得無法自持", sentence: "During the movie, I was ______ by the touching love story between the two main characters.", zh: "在看電影時，我陶醉在兩位主角之間感人的愛情故事。" },
+      { id: "P07-6", unit: "L07", answer: "came out of", meaning: "由……產生", sentence: "The athlete's victory at the swim meet ______ many months of hard work.", zh: "這位運動員在游泳比賽中的勝利來自於好幾個月的辛勤努力。" },
+      { id: "P07-7", unit: "L07", answer: "As soon as", meaning: "一……就……", sentence: "______ the rain stopped, the children rushed outside to play in the sunny park.", zh: "雨一停，孩子們就衝出去在陽光明媚的公園裡玩耍。" },
+      // L08
+      { id: "P08-1", unit: "L08", answer: "is likely to", meaning: "有可能會", sentence: "The home team ______ beat the visiting team with the support of all their fans.", zh: "有了所有球迷的支持，地主隊有可能打敗來賓隊。" },
+      { id: "P08-2", unit: "L08", answer: "within arm's reach", meaning: "在伸手可及的範圍內", sentence: "Parents should never leave scissors or other dangerous items ______ of their young children.", zh: "父母絕不該把剪刀或其他危險物品放在幼兒伸手可及的地方。" },
+      { id: "P08-3", unit: "L08", answer: "line up", meaning: "排隊", sentence: "The announcement reminded passengers to ______ before they boarded the plane.", zh: "廣播提醒乘客登機前要排隊。" },
+      { id: "P08-4", unit: "L08", answer: "took advantage of", meaning: "利用", sentence: "Some people ______ Eva's kindness by asking her too many favors.", zh: "有些人利用Eva的好心腸，請她幫忙做太多事。" },
+      { id: "P08-5", unit: "L08", answer: "set up", meaning: "設立；設置；架起", sentence: "When it started to rain, the campers ______ their tent immediately.", zh: "天空開始下雨時，露營的人馬上架起帳篷。" },
+      { id: "P08-6", unit: "L08", answer: "started off", meaning: "開始", sentence: "Mia and Noah ______ their journey in France, then traveled across Europe.", zh: "Mia和Noah在法國開始他們的旅程，接著遊遍歐洲。" },
+      // L09
+      { id: "P09-1", unit: "L09", answer: "comes in", meaning: "具有（形狀、尺寸、顏色等）", sentence: "The T-shirt you are trying on right now also ______ white, black, and navy blue.", zh: "你正在試穿的這件T恤現在也有白色的、黑色的和海軍藍。" },
+      { id: "P09-2", unit: "L09", answer: "stands for", meaning: "代表", sentence: "In the term WHO, W ______ 'World,' H for 'Health,' and O for 'Organization.'", zh: "在WHO這個詞當中，W代表著「世界」，H代表著「健康」。" },
+      { id: "P09-3", unit: "L09", answer: "nothing but", meaning: "只不過是；僅僅", sentence: "Mr. Rogers wants to have ______ happiness and a lot of quality time with his family.", zh: "Rogers先生只不過想要快樂，以及與他的家人有很多好好相聚的寶貴時間。" },
+      { id: "P09-4", unit: "L09", answer: "get rid of", meaning: "去除；擺脫；丟掉", sentence: "Betsy asked her husband to ______ all the disgusting rotten food in the refrigerator.", zh: "Betsy要求她的丈夫丟掉在冰箱裡所有那些噁心腐爛掉的食物。" },
+      { id: "P09-5", unit: "L09", answer: "When it comes to", meaning: "當談到……時", sentence: "______ decorating the Christmas tree, many families like to put a star on top at the end.", zh: "當談到裝飾聖誕樹時，許多家庭喜歡最後才把星星放到樹頂端。" }
+    ];
+
+    // ==========================================
+    // 3. 狀態與 localStorage 管理
+    // ==========================================
+    const STORAGE_KEY = "g1_final_vocab_stars_v1";
+    let starredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let currentUnit = "ALL";
+    let starOnly = false;
+    let currentIndex = 0;
+
+    // Word Quiz state
+    let quizScore = 0;
+    let quizTotal = 0;
+    let quizCorrect = 0;
+    let currentQuestion = null;
+
+    // Phrase Quiz state
+    let phScore = 0;
+    let phTotal = 0;
+    let phCorrect = 0;
+    let currentPhraseQuestion = null;
+
+    function saveStars() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...starredIds]));
+      document.getElementById("starCount").textContent = starredIds.size;
+    }
+
+    function getFilteredWords() {
+      return VOCAB_DATA.filter(item => {
+        const matchUnit = currentUnit === "ALL" || item.unit === currentUnit;
+        const matchStar = !starOnly || starredIds.has(item.id);
+        return matchUnit && matchStar;
+      });
+    }
+
+    function getFilteredPhrases() {
+      if (currentUnit === "L07" || currentUnit === "L08" || currentUnit === "L09") {
+        return PHRASE_DATA.filter(p => p.unit === currentUnit);
+      }
+      return PHRASE_DATA;
+    }
+
+    // ==========================================
+    // 4. Web Speech API 發音功能
+    // ==========================================
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("您的瀏覽器不支援語音朗讀功能。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentWord(e) {
+      if (e) e.stopPropagation();
+      const list = getFilteredWords();
+      if (list[currentIndex]) speakText(list[currentIndex].word);
+    }
+
+    function speakCurrentExample(e) {
+      if (e) e.stopPropagation();
+      const list = getFilteredWords();
+      if (list[currentIndex]) speakText(list[currentIndex].en);
+    }
+
+    function speakQuizWord() {
+      if (currentQuestion) speakText(currentQuestion.word);
+    }
+
+    // ==========================================
+    // 5. 導覽與篩選控制
+    // ==========================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+
+      document.getElementById(`sec-${tabName}`).classList.add("active");
+      document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add("active");
+
+      if (tabName === "flashcard") renderFlashcard();
+      if (tabName === "quiz") generateQuestion();
+      if (tabName === "phrase") generatePhraseQuestion();
+      if (tabName === "list") renderList();
+    }
+
+    function selectUnit(unit) {
+      currentUnit = unit;
+      currentIndex = 0;
+      document.querySelectorAll(".pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.unit === unit);
+      });
+      refreshAllViews();
+    }
+
+    function toggleStarFilter() {
+      starOnly = !starOnly;
+      currentIndex = 0;
+      const btn = document.getElementById("starOnlyBtn");
+      btn.classList.toggle("active", starOnly);
+      refreshAllViews();
+    }
+
+    function refreshAllViews() {
+      renderFlashcard();
+      renderList();
+      if (document.getElementById("sec-quiz").classList.contains("active")) {
+        generateQuestion();
+      }
+      if (document.getElementById("sec-phrase").classList.contains("active")) {
+        generatePhraseQuestion();
+      }
+    }
+
+    // ==========================================
+    // 6. 單字卡邏輯
+    // ==========================================
+    function renderFlashcard() {
+      const list = getFilteredWords();
+      const emptyEl = document.getElementById("fc-empty");
+      const wrapEl = document.getElementById("fc-wrapper");
+
+      if (list.length === 0) {
+        emptyEl.style.display = "block";
+        wrapEl.style.display = "none";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      wrapEl.style.display = "block";
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const item = list[currentIndex];
+      document.getElementById("flashcard").classList.remove("flipped");
+      document.getElementById("fc-unit-badge").textContent = item.unit;
+      document.getElementById("fc-progress").textContent = `${currentIndex + 1} / ${list.length}`;
+      document.getElementById("fc-word").textContent = item.word;
+      document.getElementById("fc-pos").textContent = item.pos;
+      document.getElementById("fc-meaning").textContent = item.meaning;
+      document.getElementById("fc-ex-en").textContent = item.en;
+      document.getElementById("fc-ex-zh").textContent = item.zh;
+
+      const isStarred = starredIds.has(item.id);
+      document.getElementById("fc-star-front").classList.toggle("starred", isStarred);
+      document.getElementById("fc-star-back").classList.toggle("starred", isStarred);
+    }
+
+    function flipCard() {
+      document.getElementById("flashcard").classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      const list = getFilteredWords();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex + 1) % list.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      const list = getFilteredWords();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderFlashcard();
+    }
+
+    function toggleCurrentStar(e) {
+      if (e) e.stopPropagation();
+      const list = getFilteredWords();
+      if (!list[currentIndex]) return;
+      const id = list[currentIndex].id;
+      if (starredIds.has(id)) {
+        starredIds.delete(id);
+      } else {
+        starredIds.add(id);
+      }
+      saveStars();
+      renderFlashcard();
+      renderList();
+    }
+
+    // ==========================================
+    // 7. 單字四選一測驗邏輯
+    // ==========================================
+    function generateQuestion() {
+      const pool = getFilteredWords();
+      const emptyEl = document.getElementById("quiz-empty");
+      const boxEl = document.getElementById("quiz-box");
+
+      if (pool.length < 4) {
+        emptyEl.style.display = "block";
+        boxEl.style.display = "none";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      boxEl.style.display = "block";
+
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      currentQuestion = target;
+
+      const distractors = [];
+      const shuffledAll = [...VOCAB_DATA].sort(() => Math.random() - 0.5);
+      for (const item of shuffledAll) {
+        if (item.id !== target.id && item.meaning !== target.meaning) {
+          distractors.push(item);
+          if (distractors.length === 3) break;
+        }
+      }
+
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      document.getElementById("q-unit").textContent = target.unit;
+      document.getElementById("q-word").textContent = target.word;
+      document.getElementById("q-pos").textContent = target.pos;
+
+      const optionsContainer = document.getElementById("q-options");
+      optionsContainer.innerHTML = "";
+      const labels = ["(A)", "(B)", "(C)", "(D)"];
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${labels[idx]} ${opt.meaning}`;
+        btn.onclick = () => checkQuizAnswer(btn, opt.id === target.id);
+        optionsContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById("q-feedback");
+      fb.className = "quiz-feedback";
+      fb.innerHTML = "";
+      document.getElementById("q-next-btn").style.display = "none";
+    }
+
+    function checkQuizAnswer(selectedBtn, isCorrect) {
+      const allBtns = document.querySelectorAll("#q-options .option-btn");
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent.includes(currentQuestion.meaning)) {
+          btn.classList.add("correct");
+        }
+      });
+
+      quizTotal++;
+      const fb = document.getElementById("q-feedback");
+
+      if (isCorrect) {
+        quizCorrect++;
+        quizScore += 10;
+        selectedBtn.classList.add("correct");
+        fb.className = "quiz-feedback show ok";
+        fb.innerHTML = `🎉 <strong>答對了！+10 分</strong><br><small>例句：${currentQuestion.en}</small>`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        fb.className = "quiz-feedback show err";
+        fb.innerHTML = `❌ <strong>答錯囉！</strong> 正確解釋是：<strong>${currentQuestion.meaning}</strong><br><small>例句：${currentQuestion.en}（${currentQuestion.zh}）</small>`;
+      }
+
+      document.getElementById("quiz-score").textContent = quizScore;
+      document.getElementById("quiz-count").textContent = quizTotal;
+      document.getElementById("quiz-correct").textContent = quizCorrect;
+      document.getElementById("q-next-btn").style.display = "block";
+    }
+
+    // ==========================================
+    // 8. 片語四選一測驗邏輯
+    // ==========================================
+    function generatePhraseQuestion() {
+      const pool = getFilteredPhrases();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      currentPhraseQuestion = target;
+
+      // 從所有片語中挑 3 個不同答案作為干擾選項
+      const distractors = [];
+      const shuffledAll = [...PHRASE_DATA].sort(() => Math.random() - 0.5);
+      for (const item of shuffledAll) {
+        if (item.id !== target.id && item.answer.toLowerCase() !== target.answer.toLowerCase()) {
+          distractors.push(item);
+          if (distractors.length === 3) break;
+        }
+      }
+
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      document.getElementById("ph-unit").textContent = `${target.unit} 片語`;
+      document.getElementById("ph-sentence").innerHTML = target.sentence.replace(
+        "______",
+        `<span class="blank-highlight" id="ph-blank">______</span>`
+      );
+
+      const optionsContainer = document.getElementById("ph-options");
+      optionsContainer.innerHTML = "";
+      const labels = ["(A)", "(B)", "(C)", "(D)"];
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.pid = opt.id;
+        btn.textContent = `${labels[idx]} ${opt.answer}`;
+        btn.onclick = () => checkPhraseMcAnswer(btn, opt.id === target.id);
+        optionsContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById("ph-feedback");
+      fb.className = "quiz-feedback";
+      fb.innerHTML = "";
+      document.getElementById("ph-next-btn").style.display = "none";
+    }
+
+    function checkPhraseMcAnswer(selectedBtn, isCorrect) {
+      const allBtns = document.querySelectorAll("#ph-options .option-btn");
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.pid === currentPhraseQuestion.id) {
+          btn.classList.add("correct");
+        }
+      });
+
+      // 將題目空格填入正確片語
+      const blankEl = document.getElementById("ph-blank");
+      if (blankEl) {
+        blankEl.textContent = currentPhraseQuestion.answer;
+      }
+
+      phTotal++;
+      const fb = document.getElementById("ph-feedback");
+
+      if (isCorrect) {
+        phCorrect++;
+        phScore += 10;
+        selectedBtn.classList.add("correct");
+        fb.className = "quiz-feedback show ok";
+        fb.innerHTML = `🎉 <strong>答對了！+10 分</strong>（<strong>${currentPhraseQuestion.answer}</strong>：${currentPhraseQuestion.meaning}）<br><small>中文翻譯：${currentPhraseQuestion.zh}</small>`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        fb.className = "quiz-feedback show err";
+        fb.innerHTML = `❌ <strong>答錯囉！</strong> 正確答案是 <strong>${currentPhraseQuestion.answer}</strong>（${currentPhraseQuestion.meaning}）<br><small>中文翻譯：${currentPhraseQuestion.zh}</small>`;
+      }
+
+      // 自動朗讀完整正確句子幫助記憶
+      speakText(currentPhraseQuestion.sentence.replace("______", currentPhraseQuestion.answer));
+
+      document.getElementById("ph-score").textContent = phScore;
+      document.getElementById("ph-count").textContent = phTotal;
+      document.getElementById("ph-correct").textContent = phCorrect;
+      document.getElementById("ph-next-btn").style.display = "block";
+    }
+
+    // ==========================================
+    // 9. 單字列表與搜尋邏輯
+    // ==========================================
+    function renderList() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const baseList = getFilteredWords();
+      const filtered = baseList.filter(item =>
+        item.word.toLowerCase().includes(keyword) ||
+        item.meaning.includes(keyword)
+      );
+
+      document.getElementById("listCount").textContent = `共 ${filtered.length} 個單字`;
+      const container = document.getElementById("wordList");
+      container.innerHTML = "";
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state"><p>找不到符合的單字 🔍</p></div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const isStarred = starredIds.has(item.id);
+        const div = document.createElement("div");
+        div.className = "word-item";
+        div.innerHTML = `
+          <div class="word-item-header">
+            <div class="word-item-title">
+              <span class="word-item-en">${item.word}</span>
+              <span class="word-item-pos">${item.pos}</span>
+              <span class="word-item-unit">${item.unit}</span>
+            </div>
+            <div class="word-item-actions">
+              <button class="mini-btn" onclick="speakText('${item.word.replace(/'/g, "\\'")}')" title="發音">🔊</button>
+              <button class="mini-btn star-btn ${isStarred ? "starred" : ""}" onclick="toggleListStar('${item.id}')" title="收藏">★</button>
+            </div>
+          </div>
+          <div class="word-item-zh">${item.meaning}</div>
+          <div class="word-item-ex">
+            <div>${item.en}</div>
+            <div style="margin-top:3px;color:#475569;">${item.zh}</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function toggleListStar(id) {
+      if (starredIds.has(id)) {
+        starredIds.delete(id);
+      } else {
+        starredIds.add(id);
+      }
+      saveStars();
+      renderList();
+      renderFlashcard();
+    }
+
+    // 初始化
+    saveStars();
+    renderFlashcard();
+    generatePhraseQuestion();
+    renderList();
+  </script>
+</body>
+</html>
